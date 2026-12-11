@@ -254,6 +254,71 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
+                /* NEURO-SYNC: Android and mobile layout */
+        @media screen and (max-width: 800px) {
+            body {
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+                line-height: 1.2;
+            }
+
+            .container {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr);
+                gap: 14px;
+                height: auto;
+                width: 100%;
+            }
+
+            .panel {
+                width: 100%;
+                min-width: 0;
+                padding: 14px;
+                overflow: visible;
+            }
+
+            .viewer-panel {
+                min-height: 380px;
+            }
+
+            #canvas3d {
+                display: block;
+                width: 100%;
+                height: 340px;
+                min-height: 340px;
+            }
+
+            .debug-section,
+            .debug-subsection {
+                min-width: 0;
+            }
+
+            .upload-area {
+                padding: 28px 14px;
+            }
+        }
+
+        @media screen and (max-width: 380px) {
+            body {
+                padding: 8px;
+            }
+
+            .panel {
+                padding: 11px;
+            }
+
+            .viewer-panel {
+                min-height: 330px;
+            }
+
+            #canvas3d {
+                height: 290px;
+                min-height: 290px;
+            }
+            }
     </style>
 </head>
 <body>
