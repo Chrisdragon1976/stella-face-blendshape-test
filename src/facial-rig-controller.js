@@ -100,18 +100,19 @@ export class FacialRigController {
         'border-top:1px solid #35445a;padding:8px 0';
 
       const summary = document.createElement('summary');
-      summary.style.cssText =
-        'font-weight:bold;padding:5px;cursor:pointer';
+summary.style.cssText =
+  'font-weight:bold;padding:5px;cursor:pointer';
 
-      if (bone) {
-        summary.textContent = target.label + ' ✓';
-        this.addBoneControls(section, target, bone);
-      } else {
-        summary.textContent = target.label + ' – NOT FOUND';
-        summary.style.color = '#f5a5a5';
-      }
+section.appendChild(summary);
 
-      section.appendChild(summary);
+if (bone) {
+  summary.textContent = target.label + ' ✓';
+  this.addBoneControls(section, target, bone);
+} else {
+  summary.textContent = target.label + ' – NOT FOUND';
+  summary.style.color = '#f5a5a5';
+}
+
       controlsContainer.appendChild(section);
     }
 
