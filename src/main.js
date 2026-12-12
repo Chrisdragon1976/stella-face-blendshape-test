@@ -6,6 +6,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { FaceLandmarker, FilesetResolver } from '@mediapipe/tasks-vision';
 import { ARKitBlendshapeMapper } from './arkit-mapper.js';
 import characterUrl from './female-base-mesh-base_female.glb?url';
+import { FacialRigController } from './facial-rig-controller.js';
 
 class FaceToBlendshape3D {
   constructor() {
@@ -174,6 +175,12 @@ class FaceToBlendshape3D {
 
           this.camera.lookAt(this.controls.target);
           this.controls.update();
+          
+this.facialRigController = new FacialRigController({
+  character: this.character,
+  bones: this.bones
+});
+
 
           let meshes = 0;
           let vertices = 0;
