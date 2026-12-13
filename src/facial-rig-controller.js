@@ -116,6 +116,28 @@ if (bone) {
       controlsContainer.appendChild(section);
     }
 
+const boneList = document.createElement('details');
+boneList.style.cssText =
+  'border-top:1px solid #35445a;padding:10px 0';
+
+const boneSummary = document.createElement('summary');
+boneSummary.textContent =
+  'AVAILABLE SKELETON BONES (' + this.bones.size + ')';
+boneSummary.style.cssText =
+  'font-weight:bold;padding:8px;cursor:pointer;color:#9ed5ff';
+
+const boneNames = document.createElement('pre');
+boneNames.textContent = Array.from(this.bones.values())
+  .map(bone => bone.name)
+  .sort()
+  .join('\n');
+
+boneNames.style.cssText =
+  'white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.5;color:#d8e3f2';
+
+boneList.append(boneSummary, boneNames);
+panel.appendChild(boneList);
+
     document.body.appendChild(panel);
     this.panel = panel;
 
