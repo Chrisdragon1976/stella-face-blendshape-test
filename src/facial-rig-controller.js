@@ -1,3 +1,4 @@
+
 import * as THREE from 'three';
 
 export class FacialRigController {
@@ -7,48 +8,78 @@ export class FacialRigController {
     this.controls = new Map();
     this.panel = null;
 
-    this.targets = [
-      { key: 'head', label: 'Head orientation', max: 25 },
-      { key: 'jaw', label: 'Jaw movement', max: 35 },
-      { key: 'eye.l', label: 'Left eye', max: 20 },
-      { key: 'eye.r', label: 'Right eye', max: 20 },
-      { key: 'oris', label: 'Oris – mouth region', max: 15 },
-      { key: 'levator', label: 'Levator – upper face', max: 15 },
-      { key: 'orbicularis', label: 'Orbicularis', max: 15 },
-      { key: 'oculi', label: 'Oculi – eye region', max: 15 }
+    this.groups = [
+      {
+        id: 'head-jaw',
+        label: 'HEAD & JAW',
+        match: /^(head|jaw)$/i,
+        max: 35
+      },
+      {
+        id: 'eyes',
+        label: 'EYES',
+        match: /^eye[LR]$/i,
+        max: 20
+      },
+      {
+        id: 'tongue',
+        label: 'TONGUE',
+        match: /^tongue\d+[LR]?$/i,
+        max: 20
+      },
+      {
+        id: 'oris',
+        label: 'ORIS · MOUTH MUSCLES',
+        match: /^oris\d+[LR]?$/i,
+        max: 15
+      },
+      {
+        id: 'levator',
+        label: 'LEVATOR · UPPER FACE',
+        match: /^levator\d+[LR]?$/i,
+        max: 15
+      },
+      {
+        id: 'orbicularis',
+        label: 'ORBICULARIS',
+        match: /^orbicularis\d+[LR]?$/i,
+        max: 15
+      },
+      {
+        id: 'oculi',
+        label: 'OCULI · EYE MUSCLES',
+        match: /^oculi\d+[LR]?$/i,
+        max: 15
+      },
+      {
+        id: 'risorius',
+        label: 'RISORIUS · SMILE MUSCLES',
+        match: /^risorius\d+[LR]?$/i,
+        max: 15
+      },
+      {
+        id: 'temporalis',
+        label: 'TEMPORALIS',
+        match: /^temporalis\d+[LR]?$/i,
+        max: 15
+      }
     ];
 
     this.createPanel();
-  }
-
-  findBone(name) {
-    const key = name.toLowerCase();
-
-    if (this.bones.has(key)) return this.bones.get(key);
-
-    let found = null;
-
-    for (const [boneName, bone] of this.bones.entries()) {
-      if (boneName.toLowerCase() === key) {
-        found = bone;
-        break;
-      }
-    }
-
-    return found;
   }
 
   createPanel() {
     const panel = document.createElement('details');
     panel.id = 'stella-facial-rig-panel';
     panel.open = false;
+
     Object.assign(panel.style, {
       position: 'static',
       width: '100%',
       maxHeight: 'none',
       overflow: 'visible',
       zIndex: 'auto',
-      marginTop: '14px' ,
+      marginTop: '14px',
       background: '#171e2b',
       color: '#edf3fc',
       border: '1px solid #42516a',
@@ -61,25 +92,35 @@ export class FacialRigController {
     });
 
     const heading = document.createElement('summary');
-    heading.textContent = '🧬 STELLA · FACIAL RIG CALIBRATION';
+    heading.textContent =
+      '🧬 STELLA · FACIAL RIG CALIBRATION';
+
     heading.style.cssText =
-      'font-weight:bold;font-size:14px;padding:10px 4px;color:#9ed5ff;cursor:pointer';
+      'font-weight:bold;font-size:14px;padding:10px 4px;' +
+      'color:#9ed5ff;cursor:pointer';
 
     const description = document.createElement('p');
     description.textContent =
-      'Adjust one bone at a time. Rotation values are relative to the original pose.';
+      'Select a facial group, then adjust individual bones. ' +
+      'Rotations are relative to the original pose.';
+
     description.style.cssText =
       'font-size:12px;color:#b8c5d8;line-height:1.5';
 
     this.status = document.createElement('div');
-    this.status.textContent = 'Waiting for controls.';
+    this.status.textContent = 'Preparing facial controls.';
+
     this.status.style.cssText =
-      'padding:7px;background:#202d40;border-radius:6px;margin:8px 0;color:#b9e8cf';
+      'padding:7px;background:#202d40;border-radius:6px;' +
+      'margin:8px 0;color:#b9e8cf';
 
     const resetAll = document.createElement('button');
     resetAll.textContent = 'RESET ALL FACIAL CONTROLS';
     resetAll.style.cssText = this.buttonStyle();
-    resetAll.addEventListener('click', () => this.resetAll());
+
+    resetAll.addEventListener('click', () => {
+      this.resetAll();
+    });
 
     const controlsContainer = document.createElement('div');
 
@@ -91,71 +132,126 @@ export class FacialRigController {
       controlsContainer
     );
 
-    for (const target of this.targets) {
-      const bone = this.findBone(target.key);
+    let totalFacialBones = 0;
 
-      const section = document.createElement('details');
-      section.style.cssText =
+    for (const group of this.groups) {
+      const matches = Array.from(this.bones.values())
+        .filter(bone => group.match.test(bone.name))
+        .sort((a, b) =>
+          a.name.localeCompare(b.name)
+        );
+
+      totalFacialBones += matches.length;
+
+      const groupSection =
+        document.createElement('details');
+
+      groupSection.style.cssText =
         'border-top:1px solid #35445a;padding:8px 0';
 
-      const summary = document.createElement('summary');
-summary.style.cssText =
-  'font-weight:bold;padding:5px;cursor:pointer';
+      const groupSummary =
+        document.createElement('summary');
 
-section.appendChild(summary);
+      groupSummary.textContent =
+        group.label + ' (' + matches.length + ')';
 
-if (bone) {
-  summary.textContent = target.label + ' ✓';
-  this.addBoneControls(section, target, bone);
-} else {
-  summary.textContent = target.label + ' – NOT FOUND';
-  summary.style.color = '#f5a5a5';
-}
+      groupSummary.style.cssText =
+        'font-weight:bold;padding:7px;' +
+        'cursor:pointer;color:#9ed5ff';
 
-      controlsContainer.appendChild(section);
+      groupSection.appendChild(groupSummary);
+
+      if (matches.length === 0) {
+        const missing = document.createElement('p');
+        missing.textContent = 'No matching bones found.';
+        missing.style.color = '#f5a5a5';
+        groupSection.appendChild(missing);
+      } else {
+        for (const bone of matches) {
+          const target = {
+            key: bone.name.toLowerCase(),
+            label: bone.name,
+            max: group.max
+          };
+
+          const boneSection =
+            document.createElement('details');
+
+          boneSection.style.cssText =
+            'border-top:1px solid #29384c;padding:6px 0';
+
+          const boneSummary =
+            document.createElement('summary');
+
+          boneSummary.textContent = bone.name;
+
+          boneSummary.style.cssText =
+            'padding:6px;cursor:pointer;color:#e3edf9';
+
+          boneSection.appendChild(boneSummary);
+
+          this.addBoneControls(
+            boneSection,
+            target,
+            bone
+          );
+
+          groupSection.appendChild(boneSection);
+        }
+      }
+
+      controlsContainer.appendChild(groupSection);
     }
 
-const boneList = document.createElement('details');
-boneList.style.cssText =
-  'border-top:1px solid #35445a;padding:10px 0';
+    const boneList = document.createElement('details');
 
-const boneSummary = document.createElement('summary');
-boneSummary.textContent =
-  'AVAILABLE SKELETON BONES (' + this.bones.size + ')';
-boneSummary.style.cssText =
-  'font-weight:bold;padding:8px;cursor:pointer;color:#9ed5ff';
+    boneList.style.cssText =
+      'border-top:1px solid #35445a;padding:10px 0';
 
-const boneNames = document.createElement('pre');
-boneNames.textContent = Array.from(this.bones.values())
-  .map(bone => bone.name)
-  .sort()
-  .join('\n');
+    const boneSummary = document.createElement('summary');
 
-boneNames.style.cssText =
-  'white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.5;color:#d8e3f2';
+    boneSummary.textContent =
+      'ALL SKELETON BONES (' + this.bones.size + ')';
 
-boneList.append(boneSummary, boneNames);
-panel.appendChild(boneList);
+    boneSummary.style.cssText =
+      'font-weight:bold;padding:8px;' +
+      'cursor:pointer;color:#9ed5ff';
 
-const host = document.querySelector('.debug-section');
+    const boneNames = document.createElement('pre');
 
-if (host) {
-  host.appendChild(panel);
-} else {
-  document.body.appendChild(panel);
-}
+    boneNames.textContent =
+      Array.from(this.bones.values())
+        .map(bone => bone.name)
+        .sort()
+        .join('\n');
 
-this.panel = panel;
+    boneNames.style.cssText =
+      'white-space:pre-wrap;overflow-wrap:anywhere;' +
+      'font-size:11px;line-height:1.5;color:#d8e3f2';
 
-    this.setStatus('Facial calibration panel loaded.');
+    boneList.append(boneSummary, boneNames);
+    panel.appendChild(boneList);
+
+    const host = document.querySelector('.debug-section');
+
+    if (host) {
+      host.appendChild(panel);
+    } else {
+      document.body.appendChild(panel);
+    }
+
+    this.panel = panel;
+
+    this.setStatus(
+      'Facial controls ready. ' +
+      totalFacialBones + ' matching facial bones identified.'
+    );
   }
 
   addBoneControls(section, target, bone) {
-    const baseQuaternion = bone.quaternion.clone();
-
     const state = {
       bone,
-      baseQuaternion,
+      baseQuaternion: bone.quaternion.clone(),
       values: { x: 0, y: 0, z: 0 },
       sliders: {},
       labels: {}
@@ -165,13 +261,17 @@ this.panel = panel;
 
     for (const axis of ['x', 'y', 'z']) {
       const label = document.createElement('label');
+
       label.style.cssText =
         'display:block;margin:10px 3px;color:#d8e3f2';
 
       const title = document.createElement('div');
-      title.textContent = axis.toUpperCase() + ' rotation: 0°';
+
+      title.textContent =
+        axis.toUpperCase() + ' rotation: 0°';
 
       const slider = document.createElement('input');
+
       slider.type = 'range';
       slider.min = String(-target.max);
       slider.max = String(target.max);
@@ -199,8 +299,10 @@ this.panel = panel;
     }
 
     const reset = document.createElement('button');
+
     reset.textContent = 'Reset ' + target.label;
     reset.style.cssText = this.buttonStyle();
+
     reset.addEventListener('click', () => {
       this.resetBone(target.key);
     });
@@ -237,12 +339,14 @@ this.panel = panel;
 
   resetBone(key) {
     const state = this.controls.get(key);
+
     if (!state) return;
 
     state.values = { x: 0, y: 0, z: 0 };
 
     for (const axis of ['x', 'y', 'z']) {
       state.sliders[axis].value = '0';
+
       state.labels[axis].textContent =
         axis.toUpperCase() + ' rotation: 0°';
     }
@@ -250,7 +354,9 @@ this.panel = panel;
     state.bone.quaternion.copy(state.baseQuaternion);
     state.bone.updateMatrixWorld(true);
 
-    this.setStatus(state.bone.name + ' restored to original pose.');
+    this.setStatus(
+      state.bone.name + ' restored to original pose.'
+    );
   }
 
   resetAll() {
@@ -262,7 +368,9 @@ this.panel = panel;
   }
 
   setStatus(message) {
-    if (this.status) this.status.textContent = message;
+    if (this.status) {
+      this.status.textContent = message;
+    }
   }
 
   buttonStyle() {
@@ -280,8 +388,11 @@ this.panel = panel;
   }
 
   dispose() {
-    if (this.panel) this.panel.remove();
+    if (this.panel) {
+      this.panel.remove();
+    }
+
     this.panel = null;
   }
   }
-      
+                                         
