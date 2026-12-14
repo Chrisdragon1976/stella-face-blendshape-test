@@ -39,17 +39,16 @@ export class FacialRigController {
   }
 
   createPanel() {
-    const panel = document.createElement('section');
+    const panel = document.createElement('details');
     panel.id = 'stella-facial-rig-panel';
-
+    panel.open = false;
     Object.assign(panel.style, {
-      position: 'fixed',
-      right: '10px',
-      bottom: '10px',
-      width: 'min(360px, calc(100vw - 20px))',
-      maxHeight: '65vh',
-      overflowY: 'auto',
-      zIndex: '99999',
+      position: 'static',
+      width: '100%',
+      maxHeight: 'none',
+      overflow: 'visible',
+      zIndex: 'auto',
+      marginTop: '14px' ,
       background: '#171e2b',
       color: '#edf3fc',
       border: '1px solid #42516a',
@@ -61,10 +60,10 @@ export class FacialRigController {
       boxSizing: 'border-box'
     });
 
-    const heading = document.createElement('div');
-    heading.textContent = 'STELLA · FACIAL RIG CALIBRATION';
+    const heading = document.createElement('summary');
+    heading.textContent = '🧬 STELLA · FACIAL RIG CALIBRATION';
     heading.style.cssText =
-      'font-weight:bold;font-size:13px;margin-bottom:10px;color:#9ed5ff';
+      'font-weight:bold;font-size:14px;padding:10px 4px;color:#9ed5ff;cursor:pointer';
 
     const description = document.createElement('p');
     description.textContent =
@@ -138,8 +137,15 @@ boneNames.style.cssText =
 boneList.append(boneSummary, boneNames);
 panel.appendChild(boneList);
 
-    document.body.appendChild(panel);
-    this.panel = panel;
+const host = document.querySelector('.debug-section');
+
+if (host) {
+  host.appendChild(panel);
+} else {
+  document.body.appendChild(panel);
+}
+
+this.panel = panel;
 
     this.setStatus('Facial calibration panel loaded.');
   }
