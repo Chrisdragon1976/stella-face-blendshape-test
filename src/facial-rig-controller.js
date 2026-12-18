@@ -18,7 +18,7 @@ export class FacialRigController {
       {
         id: 'eyes',
         label: 'EYES',
-        match: /^eye[LR]$/i,
+        match: /^eye[._]?[LR]$/i,
         max: 20
       },
       {
