@@ -131,6 +131,22 @@ class FaceToBlendshape3D {
 
               materials.filter(Boolean).forEach(m => {
                 m.side = THREE.DoubleSide;
+
+                // Stage 1 complexion pass: warm golden-brown skin.
+                // The source GLB currently has one shared clay material,
+                // so this deliberately affects the complete character.
+                // Eye-specific materials will be separated in Stage 2.
+                m.color.set('#A66C4C');
+
+                // Skin-like, non-metallic surface response.
+                // Geometry, UVs, skin weights and skeleton remain unchanged.
+                if ('roughness' in m) {
+                  m.roughness = 0.68;
+                }
+                if ('metalness' in m) {
+                  m.metalness = 0;
+                }
+
                 m.needsUpdate = true;
               });
             }
